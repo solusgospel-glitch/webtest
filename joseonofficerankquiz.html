@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전생 직급 테스트 — 가상 조선시대 직장인 성격 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3e9d2;
+    --paper2: #ece0c4;
+    --ink: #2b2013;
+    --ink-soft: #5c4a30;
+    --navy: #0e2438;
+    --navy2: #16324a;
+    --gold: #c9a227;
+    --gold-bright: #e8c559;
+    --red: #9c2b2b;
+    --red-bright: #c23b3b;
+    --border: rgba(201,162,39,0.35);
+    --radius: 14px;
+    --font-title: 'Black Han Sans', sans-serif;
+    --font-body: 'Noto Serif KR', serif;
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: radial-gradient(circle at 20% 0%, #163650 0%, var(--navy) 55%, #081521 100%);
+    color: var(--paper);
+    font-family: var(--font-body);
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 60px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(rgba(201,162,39,0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .frame {
+    background: linear-gradient(180deg, var(--navy2), var(--navy));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.02);
+    padding: 28px 24px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .frame::before, .frame::after {
+    content: '';
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--gold);
+    opacity: 0.55;
+  }
+  .frame::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .frame::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  /* ── progress ── */
+  .progress-wrap {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red-bright));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  h1.main-title {
+    font-family: var(--font-title);
+    font-size: 30px;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--paper);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: rgba(243,233,210,0.75);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+
+  .seal {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 18px;
+    border-radius: 10px;
+    background: var(--red);
+    border: 2px solid var(--red-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-title);
+    font-size: 30px;
+    color: #ffe9c7;
+    transform: rotate(-4deg);
+    box-shadow: 0 6px 18px rgba(156,43,43,0.5);
+  }
+
+  .start-list {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    color: rgba(243,233,210,0.85);
+    line-height: 1.9;
+  }
+  .start-list b { color: var(--gold-bright); }
+
+  button {
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #2b2013;
+    font-weight: 700;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 8px 18px rgba(201,162,39,0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(201,162,39,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn-ghost:hover { border-color: var(--gold); background: rgba(201,162,39,0.08); }
+
+  /* ── question screen ── */
+  .q-counter {
+    font-family: var(--font-title);
+    font-size: 13px;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.55;
+    text-align: center;
+    color: var(--paper);
+    margin-bottom: 22px;
+    padding: 0 4px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    text-align: left;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--paper);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .option-btn:hover { background: rgba(201,162,39,0.12); border-color: var(--gold); transform: translateX(2px); }
+  }
+  .option-btn:active { background: rgba(201,162,39,0.18); border-color: var(--gold); }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(201,162,39,0.18);
+    color: var(--gold-bright);
+    font-family: var(--font-title);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── result screen ── */
+  .result-badge {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .result-emoji {
+    font-size: 54px;
+    line-height: 1.4;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .result-grade {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(243,233,210,0.7);
+    margin-bottom: 4px;
+  }
+
+  .result-title {
+    font-family: var(--font-title);
+    font-size: 32px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .result-job {
+    text-align: center;
+    font-size: 13px;
+    color: var(--gold-bright);
+    margin-bottom: 16px;
+  }
+
+  .result-desc {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(243,233,210,0.9);
+    margin-bottom: 16px;
+  }
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .trait-tag {
+    background: rgba(201,162,39,0.15);
+    border: 1px solid var(--border);
+    color: var(--gold-bright);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .match-box {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px 6px;
+    margin-bottom: 10px;
+  }
+  .match-box-title {
+    font-size: 12px;
+    color: rgba(243,233,210,0.6);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .match-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .match-name {
+    width: 112px;
+    flex-shrink: 0;
+    color: rgba(243,233,210,0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .match-track {
+    flex: 1;
+    height: 9px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .match-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.6s ease;
+  }
+  .match-pct {
+    width: 36px;
+    text-align: right;
+    color: var(--gold-bright);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .pair-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .pair-card {
+    flex: 1;
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .pair-card .pair-label { color: rgba(243,233,210,0.55); margin-bottom: 4px; }
+  .pair-card .pair-name { font-weight: 700; color: var(--gold-bright); font-size: 13.5px; }
+
+  .share-msg {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gold-bright);
+    height: 16px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 420px) {
+    h1.main-title { font-size: 24px; }
+    .result-title { font-size: 26px; }
+    .frame { padding: 22px 16px 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ───────────────── 데이터: 8가지 조선시대 직급 유형 ───────────────── */
+  var TYPES = {
+    YU:   { id:'YU',  grade:'정1품 · 최고 관직',    name:'영의정',       emoji:'👑',
+      job:'현대 직함 · 총괄 리더 / CEO형',
+      color:'#e8c559',
+      desc:'조직의 정점에서 큰 그림을 그리는 타고난 리더형입니다. 결단이 빠르고 책임을 회피하지 않으며, 사람들은 자연스레 당신 곁에 모입니다. 다만 모든 걸 혼자 짊어지려는 습관은 주의가 필요합니다.',
+      traits:['#카리스마', '#결단력', '#책임감', '#빅픽처'],
+      tip:'가끔은 아랫사람에게 위임하는 연습도 필요해요.'
+    },
+    DO:   { id:'DO',  grade:'정3품 당상 · 왕의 최측근', name:'도승지', emoji:'🖋️',
+      job:'현대 직함 · 임원 비서실장 / PM형',
+      color:'#7db3d4',
+      desc:'조직의 흐름과 사람의 마음을 가장 먼저 읽는 브레인입니다. 눈치가 빠르고 관계 조율에 능해, 위아래 모두에게 신뢰받는 실세 포지션이죠. 정보를 쥔 만큼 은근한 영향력도 상당합니다.',
+      traits:['#눈치백단', '#조율의달인', '#신뢰관계', '#정보력'],
+      tip:'가끔은 남을 챙기는 만큼 스스로도 챙겨주세요.'
+    },
+    AM:   { id:'AM',  grade:'정4품 특명직 · 왕의 밀명', name:'암행어사', emoji:'🔍',
+      job:'현대 직함 · 컴플라이언스 / 감사팀형',
+      color:'#c23b3b',
+      desc:'원칙과 팩트로 무장한 냉철한 판단가입니다. 분위기에 휩쓸리지 않고 옳고 그름을 정확히 따지기에, 조직의 기강을 바로잡는 마패 같은 존재죠. 다만 융통성 부족하다는 말을 들을 때도 있습니다.',
+      traits:['#원칙주의', '#팩트체크', '#공정함', '#단호함'],
+      tip:'가끔은 예외도 인정하는 유연함이 도움이 됩니다.'
+    },
+    HUN:  { id:'HUN', grade:'종2품 · 군영 지휘관',    name:'훈련대장', emoji:'🛡️',
+      job:'현대 직함 · 현장/영업 팀장형',
+      color:'#b5651d',
+      desc:'생각보다 몸이 먼저 움직이는 행동파입니다. 위기 상황일수록 진가를 발휘하며, 강한 추진력으로 팀을 현장에서 이끕니다. 체력과 뚝심은 최고지만 가끔 속도 조절이 필요해요.',
+      traits:['#추진력', '#현장형', '#돌파력', '#체력왕'],
+      tip:'속도만큼 방향 점검도 잊지 마세요.'
+    },
+    SA:   { id:'SA',  grade:'정7품 · 사초 기록관',    name:'사관', emoji:'📜',
+      job:'현대 직함 · 기획/문서관리형',
+      color:'#5a6fb0',
+      desc:'모든 것을 기록하고 근거로 남기는 꼼꼼한 완벽주의자입니다. 디테일을 놓치지 않고 정확성을 최우선으로 삼기에, 조직의 역사와 신뢰를 지키는 숨은 주역이죠. 다만 완벽을 추구하다 속도가 느려질 때도.',
+      traits:['#꼼꼼함', '#정확성', '#근거중시', '#기록의달인'],
+      tip:'때로는 80%의 완성도로도 충분히 훌륭해요.'
+    },
+    EO:   { id:'EO',  grade:'정3품 · 내의원 수장',    name:'어의', emoji:'💊',
+      job:'현대 직함 · 트러블슈터 / 엔지니어형',
+      color:'#3f9d76',
+      desc:'위기 상황에서 가장 침착한 문제 해결사입니다. 냉정하게 원인을 진단하고 정확한 처방을 내리는 능력이 탁월해, 다들 급할 때 당신부터 찾습니다. 정작 본인 컨디션은 뒷전일 때가 많죠.',
+      traits:['#침착함', '#문제해결', '#진단력', '#위기대응'],
+      tip:'남을 돌보듯 스스로도 잘 챙겨주세요.'
+    },
+    GYU:  { id:'GYU', grade:'종6품 · 왕립 학술기관',  name:'규장각 학자', emoji:'🎨',
+      job:'현대 직함 · 기획/디자인/전략형',
+      color:'#8b6cc9',
+      desc:'남들과 다른 각도에서 세상을 보는 아이디어 뱅크입니다. 몰입력이 뛰어나고 창의적인 제안으로 판을 뒤집는 재주가 있죠. 다만 현실적인 마감 앞에서는 종종 갈등을 겪습니다.',
+      traits:['#창의력', '#독창적시선', '#몰입력', '#아이디어뱅크'],
+      tip:'좋은 아이디어일수록 마감 안에서 빛나요.'
+    },
+    JANG: { id:'JANG',grade:'종9품 · 갓 급제한 신입', name:'장원급제 신입', emoji:'🌱',
+      job:'현대 직함 · 열정 넘치는 주니어 에이스형',
+      color:'#4fb8a8',
+      desc:'패기와 배움의 자세로 무장한 성장형 인재입니다. 아직 서툴지만 흡수력이 빠르고 열정이 넘쳐, 함께 일하는 사람들에게 좋은 자극을 줍니다. 의욕이 앞서 실수도 잦지만 그마저 매력이죠.',
+      traits:['#열정', '#성장잠재력', '#배우는자세', '#긍정에너지'],
+      tip:'서두르기보다 하나씩 확실하게 익혀가세요.'
+    }
+  };
+
+  var TYPE_ORDER = ['YU','DO','AM','HUN','SA','EO','GYU','JANG'];
+
+  var PAIR = {
+    YU:  { best:'DO',  worst:'GYU' },
+    DO:  { best:'YU',  worst:'HUN' },
+    AM:  { best:'SA',  worst:'JANG' },
+    HUN: { best:'EO',  worst:'SA' },
+    SA:  { best:'AM',  worst:'HUN' },
+    EO:  { best:'HUN', worst:'YU' },
+    GYU: { best:'JANG',worst:'YU' },
+    JANG:{ best:'GYU', worst:'AM' }
+  };
+
+  /* ───────────────── 데이터: 10개 질문 ───────────────── */
+  var QUESTIONS = [
+    {
+      q: '당상관(상사)이 회의 중 갑자기 "자네 생각은 어떤가?" 라고 묻는다면?',
+      options: [
+        { text: '자신있게 큰 그림을 제시하며 좌중을 이끈다', type: 'YU' },
+        { text: '주변 반응을 살피며 신중하게 의견을 조율한다', type: 'DO' },
+        { text: '원칙과 근거를 따져가며 냉철하게 답한다', type: 'AM' },
+        { text: '망설임 없이 바로 실행 방안부터 던진다', type: 'HUN' }
+      ]
+    },
+    {
+      q: '새로 온 신참 관리가 큰 실수를 저질렀다. 당신은?',
+      options: [
+        { text: '바로 현장에 뛰어들어 몸으로 함께 수습한다', type: 'HUN' },
+        { text: '실수의 전말을 꼼꼼히 기록해 재발을 막는다', type: 'SA' },
+        { text: '침착하게 원인을 진단하고 처방을 내린다', type: 'EO' },
+        { text: '색다른 관점에서 해결책을 제안해본다', type: 'GYU' }
+      ]
+    },
+    {
+      q: '궁 안(사내)에 이상한 소문이 돌기 시작했다.',
+      options: [
+        { text: '소문 뒤에 숨은 이야기가 재밌어서 상상해본다', type: 'GYU' },
+        { text: '신경 쓰지 않고 그저 내 할 일에만 집중한다', type: 'JANG' },
+        { text: '분위기가 흔들리지 않도록 앞장서서 정리한다', type: 'YU' },
+        { text: '은밀히 정보를 모아 진위부터 파악한다', type: 'DO' }
+      ]
+    },
+    {
+      q: '동료 관리가 곤경에 처해 도움을 청해왔다.',
+      options: [
+        { text: '티 내지 않고 조용히 뒤에서 돕는다', type: 'DO' },
+        { text: '문제의 진짜 원인을 정확히 짚어준다', type: 'AM' },
+        { text: '만사 제쳐두고 발벗고 나선다', type: 'HUN' },
+        { text: '상황을 정리해 기록으로 남기고 조언한다', type: 'SA' }
+      ]
+    },
+    {
+      q: '예상치 못한 큰 사고(프로젝트 위기)가 터졌다!',
+      options: [
+        { text: '사건의 경위를 낱낱이 기록해 보고한다', type: 'SA' },
+        { text: '침착하게 진단하고 즉시 처방을 내린다', type: 'EO' },
+        { text: '기존과 전혀 다른 파격적인 해법을 제안한다', type: 'GYU' },
+        { text: '배우는 자세로 선배들을 도우며 함께 수습한다', type: 'JANG' }
+      ]
+    },
+    {
+      q: '연회(회식) 자리, 당신의 포지션은?',
+      options: [
+        { text: '막내답게 열심히 분위기를 맞춘다', type: 'JANG' },
+        { text: '건배사를 하며 자리를 이끈다', type: 'YU' },
+        { text: '상관 옆에서 이야기를 들어주며 신뢰를 쌓는다', type: 'DO' },
+        { text: '자리의 예법이 흐트러지지 않는지 살핀다', type: 'AM' }
+      ]
+    },
+    {
+      q: '상소문(기획안/보고서)을 써야 한다. 당신의 스타일은?',
+      options: [
+        { text: '빈틈없는 근거와 통계로 채운다', type: 'AM' },
+        { text: '일단 실행 가능한 초안부터 빠르게 써낸다', type: 'HUN' },
+        { text: '선례를 꼼꼼히 참고해 안전하게 작성한다', type: 'SA' },
+        { text: '문제 해결에 초점을 맞춰 처방전처럼 쓴다', type: 'EO' }
+      ]
+    },
+    {
+      q: '전하(대표)가 갑자기 독대로 불렀다. 그 순간 당신의 심정은?',
+      options: [
+        { text: '무슨 문제든 해결해드리겠다는 각오로 간다', type: 'EO' },
+        { text: '새로운 아이디어를 보여드릴 생각에 설렌다', type: 'GYU' },
+        { text: '혹시 실수했나 긴장하며 자료부터 챙긴다', type: 'JANG' },
+        { text: '드디어 실력을 보여줄 기회라 여긴다', type: 'YU' }
+      ]
+    },
+    {
+      q: '궁중 암투(사내 정치)가 벌어지고 있다. 당신은?',
+      options: [
+        { text: '판을 읽고 중심에서 상황을 정리한다', type: 'YU' },
+        { text: '은밀히 양측의 정보를 수집한다', type: 'DO' },
+        { text: '누가 옳고 그른지 원칙에 따라 판단한다', type: 'AM' },
+        { text: '복잡하게 생각 말고 정면으로 부딪혀 해결한다', type: 'HUN' }
+      ]
+    },
+    {
+      q: '퇴궐(퇴근) 후 당신의 일상은?',
+      options: [
+        { text: '오늘 배운 것들을 복습하며 실력을 쌓는다', type: 'JANG' },
+        { text: '다음 날 자료를 미리 정리하고 일찍 잔다', type: 'SA' },
+        { text: '여유롭게 재충전하며 컨디션을 관리한다', type: 'EO' },
+        { text: '시나 그림 등 취미로 영감을 얻는다', type: 'GYU' }
+      ]
+    }
+  ];
+
+  var MAX_PER_TYPE = (function () {
+    var counts = {};
+    TYPE_ORDER.forEach(function (t) { counts[t] = 0; });
+    QUESTIONS.forEach(function (q) {
+      q.options.forEach(function (o) { counts[o.type] += 1; });
+    });
+    return counts; // 각 유형이 답으로 등장 가능한 최대 횟수 (여기선 모두 5)
+  })();
+
+  /* ───────────────── 상태 ───────────────── */
+  var state = {
+    screen: 'start', // start | question | result
+    qIndex: 0,
+    scores: {}
+  };
+
+  function resetScores() {
+    state.scores = {};
+    TYPE_ORDER.forEach(function (t) { state.scores[t] = 0; });
+  }
+  resetScores();
+
+  /* ───────────────── 렌더링 ───────────────── */
+  var app = document.getElementById('app');
+
+  function render() {
+    if (state.screen === 'start') renderStart();
+    else if (state.screen === 'question') renderQuestion();
+    else renderResult();
+  }
+
+  function renderStart() {
+    app.innerHTML =
+      '<div class="frame">' +
+        '<div class="seal">職</div>' +
+        '<div class="eyebrow">JOSEON OFFICE PERSONALITY TEST</div>' +
+        '<h1 class="main-title">내 직장인 성격으로 보는<br>가상 조선시대 직급 테스트</h1>' +
+        '<p class="subtitle">질문 10개로 알아보는 나의 전생 관직.<br>당신은 영의정일까, 암행어사일까, 아니면 갓 급제한 신입일까?</p>' +
+        '<div class="start-list">' +
+          '<div>📋 소요 시간 <b>약 1분</b>, 질문 <b>총 10개</b></div>' +
+          '<div>🎴 결과로 <b>8가지 직급 캐릭터 카드</b> 중 하나를 받아요</div>' +
+          '<div>📊 다른 직급들과의 <b>매칭 스코어</b>도 함께 확인!</div>' +
+        '</div>' +
+        '<button class="btn-primary" id="startBtn">🧧 테스트 시작하기</button>' +
+      '</div>';
+    document.getElementById('startBtn').addEventListener('click', function () {
+      resetScores();
+      state.screen = 'question';
+      state.qIndex = 0;
+      render();
+    });
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.qIndex];
+    var progress = Math.round((state.qIndex / QUESTIONS.length) * 100);
+    var letters = ['A', 'B', 'C', 'D'];
+
+    var optionsHtml = q.options.map(function (opt, i) {
+      return '<button class="option-btn" data-type="' + opt.type + '">' +
+        '<span class="option-letter">' + letters[i] + '</span>' +
+        '<span>' + opt.text + '</span>' +
+      '</button>';
+    }).join('');
+
+    app.innerHTML =
+      '<div class="frame">' +
+        '<div class="progress-wrap"><div class="progress-bar" style="width:' + progress + '%"></div></div>' +
+        '<div class="q-counter">Q' + (state.qIndex + 1) + ' / ' + QUESTIONS.length + '</div>' +
+        '<div class="q-text">' + q.q + '</div>' +
+        '<div class="options">' + optionsHtml + '</div>' +
+      '</div>';
+
+    // 커서/손가락이 움직이지 않은 채로 다음 문항이 그려지면, 같은 화면 위치에 뜬
+    // 새 버튼이 실제 마우스 이동 없이도 :hover 상태로 보일 수 있다. 렌더링 직후
+    // 잠깐 pointer-events를 꺼서 그 "유령 하이라이트"를 막고, 실제로 포인터가
+    // 다시 움직였을 때만 hover가 정상적으로 적용되게 한다.
+    var optionsEl = app.querySelector('.options');
+    optionsEl.style.pointerEvents = 'none';
+    requestAnimationFrame(function () {
+      optionsEl.style.pointerEvents = '';
+    });
+
+    var btns = app.querySelectorAll('.option-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var type = btn.getAttribute('data-type');
+        state.scores[type] += 3;
+        if (state.qIndex < QUESTIONS.length - 1) {
+          state.qIndex += 1;
+          render();
+        } else {
+          state.screen = 'result';
+          render();
+        }
+      });
+    });
+  }
+
+  function renderResult() {
+    var ranked = TYPE_ORDER
+      .map(function (t) {
+        var max = MAX_PER_TYPE[t] * 3;
+        var pct = max > 0 ? Math.round((state.scores[t] / max) * 100) : 0;
+        return { id: t, score: state.scores[t], pct: pct };
+      })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    var top = TYPES[ranked[0].id];
+    var pairInfo = PAIR[ranked[0].id];
+    var bestType = TYPES[pairInfo.best];
+    var worstType = TYPES[pairInfo.worst];
+
+    var matchRows = ranked.map(function (r) {
+      var t = TYPES[r.id];
+      return '<div class="match-row">' +
+        '<div class="match-name">' + t.emoji + ' ' + t.name + '</div>' +
+        '<div class="match-track"><div class="match-fill" style="width:' + r.pct + '%; background:' + t.color + '"></div></div>' +
+        '<div class="match-pct">' + r.pct + '%</div>' +
+      '</div>';
+    }).join('');
+
+    var traitsHtml = top.traits.map(function (tag) {
+      return '<span class="trait-tag">' + tag + '</span>';
+    }).join('');
+
+    app.innerHTML =
+      '<div class="frame">' +
+        '<div class="result-badge">당신의 전생 관직은</div>' +
+        '<div class="result-emoji">' + top.emoji + '</div>' +
+        '<div class="result-grade">' + top.grade + '</div>' +
+        '<div class="result-title" style="color:' + top.color + '">' + top.name + '</div>' +
+        '<div class="result-job">' + top.job + '</div>' +
+        '<div class="result-desc">' + top.desc + '<br><br>💡 ' + top.tip + '</div>' +
+        '<div class="traits">' + traitsHtml + '</div>' +
+        '<div class="pair-box">' +
+          '<div class="pair-card"><div class="pair-label">🤝 찰떡궁합 동료</div><div class="pair-name">' + bestType.emoji + ' ' + bestType.name + '</div></div>' +
+          '<div class="pair-card"><div class="pair-label">⚡ 삐걱대는 동료</div><div class="pair-name">' + worstType.emoji + ' ' + worstType.name + '</div></div>' +
+        '</div>' +
+        '<div class="match-box">' +
+          '<div class="match-box-title">📊 8개 직급 매칭 스코어</div>' +
+          matchRows +
+        '</div>' +
+        '<button class="btn-primary" id="shareBtn">📋 결과 복사해서 공유하기</button>' +
+        '<button class="btn-ghost" id="restartBtn">↺ 다시 테스트하기</button>' +
+        '<div class="share-msg" id="shareMsg"></div>' +
+      '</div>';
+
+    document.getElementById('restartBtn').addEventListener('click', function () {
+      resetScores();
+      state.screen = 'start';
+      state.qIndex = 0;
+      render();
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      var text = '🏯 나의 조선시대 전생 직급은 [' + top.name + ' ' + top.emoji + ']!\n' +
+        top.grade + ' · ' + top.job + '\n' +
+        '매칭 스코어 ' + ranked[0].pct + '%\n\n' +
+        '당신의 직급도 확인해보세요 👉 가상 조선시대 직급 테스트';
+      var msgEl = document.getElementById('shareMsg');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          msgEl.textContent = '결과가 클립보드에 복사되었어요!';
+        }).catch(function () {
+          msgEl.textContent = text;
+        });
+      } else {
+        msgEl.textContent = text;
+      }
+      setTimeout(function () { if (msgEl) msgEl.textContent = ''; }, 3000);
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
